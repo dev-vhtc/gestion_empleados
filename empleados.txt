@@ -1,0 +1,3 @@
+
+Juan Perez,3000,Gerente
+Maria Lopez,2500,Desarrollador

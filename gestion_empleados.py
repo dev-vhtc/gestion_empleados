@@ -1,32 +1,49 @@
+# Representa los datos del empleado
 class Empleado:
-    #constructor
     def __init__(self, nombre, salario, cargo):
         self.nombre = nombre
         self.salario = salario
         self.cargo = cargo
 
-    # Calcular salario con bonificación
-    def calcular_salario(self):
-        if self.cargo == "Gerente":
-            return self.salario + 1000
-        elif self.cargo == "Desarrollador":
-            return self.salario + 500
+
+# Responsabilidad: calcular salarios
+class CalculadoraSalario:
+    def calcular(self, empleado):
+        if empleado.cargo == "Gerente":
+            return empleado.salario + 1000
+        elif empleado.cargo == "Desarrollador":
+            return empleado.salario + 500
         else:
-            return self.salario
+            return empleado.salario
 
-    # Guardar empleado en archivo
-    def guardar_empleado(self):
+
+# Responsabilidad: guardar empleados
+class RepositorioEmpleado:
+    def guardar(self, empleado):
         with open("empleados.txt", "a") as archivo:
-            archivo.write(f"{self.nombre},{self.salario},{self.cargo}\n")
+            archivo.write(
+                f"{empleado.nombre},{empleado.salario},"
+                f"{empleado.cargo}\n"
+            )
 
-    # Generar reporte
-    def generar_reporte(self):
+
+# Responsabilidad: generar reportes
+class GeneradorReporte:
+    def __init__(self):
+        self.calculadora = CalculadoraSalario()
+
+    def generar(self, empleado):
         print("===== REPORTE DE EMPLEADO =====")
-        print("Nombre:", self.nombre)
-        print("Salario:", self.salario)
-        print("Cargo:", self.cargo)
-        print("Salario final:", self.calcular_salario())
+        print("Nombre:", empleado.nombre)
+        print("Salario:", empleado.salario)
+        print("Cargo:", empleado.cargo)
+        print(
+            "Salario final:",
+            self.calculadora.calcular(empleado)
+        )
 
+
+# Responsabilidad: enviar notificaciones
 class Notificador:
     def enviar_notificacion(self, empleado, tipo):
         if tipo == "correo":
@@ -37,28 +54,32 @@ class Notificador:
             print(f"Enviando WhatsApp a {empleado.nombre}")
 
 
+# Responsabilidad: coordinar el sistema
 class SistemaEmpleados:
     def __init__(self):
         self.empleados = []
+        self.repositorio = RepositorioEmpleado()
+        self.reporte = GeneradorReporte()
         self.notificador = Notificador()
 
     def agregar_empleado(self, empleado):
         self.empleados.append(empleado)
-        empleado.guardar_empleado()
+        self.repositorio.guardar(empleado)
 
     def mostrar_empleados(self):
         for empleado in self.empleados:
-            empleado.generar_reporte()
+            self.reporte.generar(empleado)
 
     def notificar_empleado(self, empleado):
-        self.notificador.enviar_notificacion(empleado, "correo")
+        self.notificador.enviar_notificacion(
+            empleado, "correo"
+        )
 
 
 # Programa principal
 sistema = SistemaEmpleados()
 
 empleado1 = Empleado("Juan Perez", 3000, "Gerente")
-
 empleado2 = Empleado("Maria Lopez", 2500, "Desarrollador")
 
 sistema.agregar_empleado(empleado1)

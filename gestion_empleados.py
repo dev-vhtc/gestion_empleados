@@ -24,7 +24,7 @@ class Empleado:
         print("Nombre:", self.nombre)
         print("Salario:", self.salario)
         print("Cargo:", self.cargo)
-        print("Salario final:", self.calcular_salario())
+        print(f"Salario final: {self.calcular_salario():.2f} $US")
 
 class Notificador:
     def enviar_notificacion(self, empleado, tipo):
@@ -46,8 +46,15 @@ class SistemaEmpleados:
         empleado.guardar_empleado()
 
     def mostrar_empleados(self):
+        self.generar_reporte()
+
+    def generar_reporte(self):
         for empleado in self.empleados:
             empleado.generar_reporte()
+        total_salarios = sum(
+            empleado.calcular_salario() for empleado in self.empleados
+        )
+        print(f"Total pagado en salarios: {total_salarios:.2f} $US")
 
     def notificar_empleado(self, empleado):
         self.notificador.enviar_notificacion(empleado, "correo")

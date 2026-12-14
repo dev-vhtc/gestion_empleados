@@ -26,6 +26,35 @@ class RepositorioEmpleado:
                 f"{empleado.cargo}\n"
             )
 
+    def cargar(self):
+        empleados = []
+
+        try:
+            with open("empleados.txt", "r", encoding="utf-8") as archivo:
+                for linea in archivo:
+                    datos = [dato.strip() for dato in linea.strip().split(",")]
+
+                    if len(datos) != 3:
+                        continue
+
+                    nombre, salario_texto, cargo = datos
+
+                    try:
+                        salario = int(salario_texto)
+                    except ValueError:
+                        try:
+                            salario = float(salario_texto)
+                        except ValueError:
+                            continue
+
+                    empleados.append(
+                        Empleado(nombre, salario, cargo)
+                    )
+        except FileNotFoundError:
+            pass
+
+        return empleados
+
 
 # Responsabilidad: generar reportes
 class GeneradorReporte:
@@ -35,11 +64,10 @@ class GeneradorReporte:
     def generar(self, empleado):
         print("===== REPORTE DE EMPLEADO =====")
         print("Nombre:", empleado.nombre)
-        print("Salario:", empleado.salario)
+        print(f"Salario: Bs {empleado.salario:.2f}")
         print("Cargo:", empleado.cargo)
         print(
-            "Salario final:",
-            self.calculadora.calcular(empleado)
+            f"Salario final: Bs {self.calculadora.calcular(empleado):.2f}"
         )
 
 
@@ -65,6 +93,9 @@ class SistemaEmpleados:
     def agregar_empleado(self, empleado):
         self.empleados.append(empleado)
         self.repositorio.guardar(empleado)
+
+    def cargar_empleados(self):
+        self.empleados = self.repositorio.cargar()
 
     def mostrar_empleados(self):
         for empleado in self.empleados:

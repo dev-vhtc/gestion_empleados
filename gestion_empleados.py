@@ -120,3 +120,5 @@ sistema.mostrar_empleados()
 
 sistema.notificar_empleado(empleado1)
 sistema.notificar_empleado(empleado2)
+
+
